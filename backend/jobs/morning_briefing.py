@@ -16,6 +16,7 @@ from backend.jobs._helpers import (
     _send_sse,
     job_timer,
 )
+from backend.services.assetfeed_mentions import mention_lines
 
 logger = logging.getLogger(__name__)
 
@@ -31,9 +32,10 @@ def run_morning_briefing():
         2. Run the Scanner agent to scan all stocks for overnight moves and
            pre-market movers.
         3. Run the Regime agent for an overall market health assessment.
-        4. Combine the results into a structured morning briefing.
-        5. Persist to the ``job_history`` table.
-        6. Send an SSE event so the UI can display the briefing immediately.
+        4. Add daily mention counts if ``ASSETFEED_API_KEY`` is set.
+        5. Combine the results into a structured morning briefing.
+        6. Persist to the ``job_history`` table.
+        7. Send an SSE event so the UI can display the briefing immediately.
     """
     with job_timer(JOB_ID, JOB_NAME) as ctx:
         registry = _get_agent_registry()
@@ -86,7 +88,14 @@ def run_morning_briefing():
                 "## Regime Assessment\nRegime agent not available."
             )
 
-        # ---- 3. Assemble briefing ----
+        # ---- 3. Optional mention counts ----
+        mentions = mention_lines(watchlist)
+        if mentions:
+            briefing_parts.append(
+                "## Mentions (AssetFeed)\n" + '\n'.join(f"- {m}" for m in mentions)
+            )
+
+        # ---- 4. Assemble briefing ----
         now_str = datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')
         briefing = (
             f"# Morning Briefing - {now_str}\n"
@@ -101,7 +110,11 @@ def run_morning_briefing():
             f"Regime={'OK' if regime_result and regime_result.status == 'success' else 'FAIL'}."
         )
 
-        # ---- 4. Push detailed briefing via SSE ----
+        if mentions:
+            # The job history is where the summary can be read later.
+            ctx['result_summary'] += f" AssetFeed mentions: {'; '.join(mentions)}."
+
+        # ---- 5. Push detailed briefing via SSE ----
         _send_sse('morning_briefing', {
             'briefing': briefing,
             'stock_count': len(tickers),

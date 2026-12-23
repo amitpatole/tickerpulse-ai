@@ -144,6 +144,10 @@ Bring your own premium data subscriptions:
 
 Providers are tried in priority order with automatic fallback. yfinance is always the last resort.
 
+### Daily Mentions in the Morning Briefing (optional)
+
+Set `ASSETFEED_API_KEY` to add a short section to the Morning Briefing with the daily mention count for up to 10 US tickers on your watchlist, compared on weekdays with the earlier weekdays of the last week (a Saturday or Sunday shows the count only, since a week has too few weekend days to compare). Each line shows the date it belongs to, which can be a day or two old. The counts are not prices or signals, and nothing is requested while the variable is empty. API: https://assetfeed.com/market-data/api
+
 ### Technical Indicators
 
 RSI, MACD, EMA, Moving Averages (MA-20, MA-50, MA-200), Bollinger Bands, ATR, VWAP, OBV, Stochastic Oscillator

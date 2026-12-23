@@ -135,6 +135,8 @@ class Config:
     ALPHA_VANTAGE_KEY = os.getenv('ALPHA_VANTAGE_KEY', '')
     FINNHUB_API_KEY = os.getenv('FINNHUB_API_KEY', '')
     TWELVE_DATA_KEY = os.getenv('TWELVE_DATA_KEY', '')
+    # Daily mention counts in the morning briefing; off when empty.
+    ASSETFEED_API_KEY = os.getenv('ASSETFEED_API_KEY', '')
 
     # -------------------------------------------------------------------------
     # Reddit (optional, for PRAW social-media monitoring)
